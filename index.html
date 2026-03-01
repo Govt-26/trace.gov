@@ -2,423 +2,398 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gov Trace System - Simulation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CCTNS Secure Node - Govt of India</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* --- Color Palette & Variables --- */
+        /* --- Core Variables (Govt / Police Theme) --- */
         :root {
-            --bg-light: #F4F6F9;
-            --primary-blue: #1A4D8F;
-            --secondary-grey: #E8EDF3;
-            --accent-green: #2E7D32;
-            --alert-red: #C62828;
-            --text-dark: #1F2937;
+            --bg-body: #eaeff3;
+            --gov-blue: #002244;
+            --gov-blue-light: #003366;
+            --accent-orange: #FF9933;
+            --accent-green: #138808;
+            --danger-red: #D32F2F;
+            --text-dark: #111827;
+            --text-muted: #6B7280;
             --white: #FFFFFF;
             --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
-        body { background-color: var(--bg-light); color: var(--text-dark); overflow-x: hidden; }
+        body { background-color: var(--bg-body); color: var(--text-dark); font-size: 12px; overflow-x: hidden; }
 
-        /* --- Educational Banner --- */
-        .edu-banner {
-            background-color: var(--alert-red);
+        /* --- Header / Navigation --- */
+        .gov-header {
+            background-color: var(--gov-blue);
             color: var(--white);
-            text-align: center;
-            padding: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            position: fixed;
-            top: 0; width: 100%; z-index: 9999;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            padding: 8px 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: fixed; top: 0; width: 100%; z-index: 1000;
         }
-
-        /* --- Micro-Animations Keyframes --- */
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(46, 125, 50, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); } }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes radarSweep { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes expandWave { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
-        @keyframes bounceBell { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 60% { transform: translateY(-3px); } }
-        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-        @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 40px 40px; } }
-        @keyframes dashLine { to { stroke-dashoffset: 0; } }
-        @keyframes markerPulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
-        @keyframes fillBar { from { width: 0; } }
-
-        /* --- Login Portal --- */
-        #login-portal {
+        .emblem-logo { height: 40px; margin-right: 12px; filter: drop-shadow(0 0 2px rgba(255,255,255,0.5)); }
+        .header-text h1 { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+        .header-text h2 { font-size: 10px; font-weight: 400; color: #cbd5e1; }
+        
+        /* --- Login Overlay --- */
+        #login-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: radial-gradient(circle at center, var(--white) 0%, var(--secondary-grey) 100%);
+            background: linear-gradient(135deg, var(--gov-blue) 0%, #001122 100%);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 1000; transition: opacity 1s ease, filter 1s ease;
+            z-index: 2000; transition: opacity 0.5s ease;
         }
-        .watermark { position: absolute; font-size: 20rem; color: rgba(26, 77, 143, 0.03); z-index: -1; animation: spin 120s linear infinite; }
-        .login-card {
-            background: var(--white); padding: 40px; border-radius: 8px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 90%; max-width: 400px;
-            text-align: center; border-top: 4px solid var(--primary-blue);
-            animation: slideUp 0.8s ease;
+        .login-box {
+            background: var(--white); padding: 25px 20px; border-radius: 4px;
+            width: 85%; max-width: 320px; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border-top: 5px solid var(--accent-orange); text-align: center;
         }
-        .auth-header h2 { color: var(--primary-blue); font-size: 1.2rem; margin-bottom: 5px; }
-        .auth-header p { font-size: 0.85rem; color: #666; margin-bottom: 25px; }
-        .input-group { margin-bottom: 15px; text-align: left; }
-        .input-group label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .login-box img { height: 60px; margin-bottom: 10px; }
+        .login-box h3 { font-size: 14px; margin-bottom: 5px; color: var(--gov-blue); }
+        .login-box p { font-size: 10px; color: var(--text-muted); margin-bottom: 20px; }
+        .input-group { margin-bottom: 12px; text-align: left; }
+        .input-group label { display: block; font-size: 10px; font-weight: bold; margin-bottom: 4px; color: #444; }
         .input-group input {
-            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;
-            transition: border 0.3s, box-shadow 0.3s; outline: none;
+            width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 3px;
+            font-size: 12px; outline: none; background: #f8fafc;
         }
-        .input-group input:focus { border-color: var(--primary-blue); box-shadow: 0 0 8px rgba(26,77,143,0.2); }
-        .btn-secure {
-            background: var(--primary-blue); color: var(--white); border: none;
-            width: 100%; padding: 12px; font-weight: bold; border-radius: 4px;
-            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
-            position: relative; overflow: hidden;
+        .input-group input:focus { border-color: var(--gov-blue); background: #fff; }
+        .btn-primary {
+            background: var(--gov-blue); color: var(--white); border: none;
+            width: 100%; padding: 10px; font-size: 12px; font-weight: bold;
+            border-radius: 3px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: background 0.2s;
         }
-        .btn-secure:hover { background: #133A6D; box-shadow: 0 5px 15px rgba(26,77,143,0.4); transform: translateY(-2px); }
+        .btn-primary:active { background: var(--gov-blue-light); }
+
+        /* --- Main App Container --- */
+        #app-container { display: none; padding-top: 60px; padding-bottom: 30px; animation: fadeIn 0.8s; }
+        .container { padding: 10px; max-width: 800px; margin: 0 auto; }
         
-        /* --- Loading Sequence --- */
-        #loading-screen {
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: var(--bg-light); z-index: 1001;
+        /* --- Panels --- */
+        .panel {
+            background: var(--white); border-radius: 4px; padding: 12px;
+            margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
         }
-        .shield-icon { font-size: 4rem; color: var(--primary-blue); margin-bottom: 20px; animation: spin 3s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
-        .progress-container { width: 300px; height: 6px; background: #ddd; border-radius: 3px; overflow: hidden; margin-top: 20px; }
-        .progress-bar { height: 100%; background: var(--primary-blue); width: 0%; transition: width 0.5s; }
-        #loading-text { font-family: monospace; font-size: 1rem; color: var(--primary-blue); }
+        .panel-title {
+            font-size: 12px; color: var(--gov-blue); font-weight: bold;
+            border-bottom: 1px solid #eee; padding-bottom: 6px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 6px; text-transform: uppercase;
+        }
 
-        /* --- Main Dashboard --- */
-        #dashboard { display: none; height: 100vh; display: flex; flex-direction: column; padding-top: 28px; opacity: 0; animation: fadeIn 1s forwards; }
-        
-        /* Top Navbar */
-        .topbar { background: var(--white); height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #ddd; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .top-left, .top-right { display: flex; align-items: center; gap: 15px; }
-        .status-dot { width: 10px; height: 10px; background: var(--accent-green); border-radius: 50%; display: inline-block; animation: pulseGreen 2s infinite; }
-        .clock { font-family: monospace; font-weight: bold; color: var(--primary-blue); background: var(--secondary-grey); padding: 5px 10px; border-radius: 4px; }
-        .bell-icon:hover { animation: bounceBell 1s ease; cursor: pointer; color: var(--primary-blue); }
+        /* --- Auto Detect Sim --- */
+        .auto-detect-btn {
+            background: #eef2f6; border: 1px dashed var(--gov-blue); color: var(--gov-blue);
+            width: 100%; padding: 6px; font-size: 10px; border-radius: 3px; margin-bottom: 10px;
+            cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 5px;
+        }
 
-        /* Layout Grid */
-        .app-body { display: flex; flex: 1; overflow: hidden; }
-        
-        /* Sidebar */
-        .sidebar { width: 250px; background: #112A46; color: var(--white); padding-top: 20px; transition: width 0.3s; overflow-y: auto; }
-        .menu-item { padding: 15px 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; font-size: 0.9rem; border-left: 3px solid transparent; transition: all 0.3s; color: #a0aec0; }
-        .menu-item:hover, .menu-item.active { background: #1A365D; border-left-color: var(--primary-blue); color: var(--white); padding-left: 25px; }
-        
-        /* Main Content Area */
-        .main-content { flex: 1; padding: 20px; overflow-y: auto; background: var(--bg-light); }
-        .page-header { font-size: 1.5rem; color: var(--primary-blue); border-bottom: 2px solid var(--secondary-grey); padding-bottom: 10px; margin-bottom: 20px; }
+        /* --- Loading Simulation --- */
+        #loading-panel { display: none; text-align: center; padding: 20px 0; }
+        .radar-spinner {
+            width: 60px; height: 60px; border: 3px solid rgba(0,34,68,0.1);
+            border-top: 3px solid var(--gov-blue); border-radius: 50%;
+            margin: 0 auto 15px; animation: spin 1s linear infinite;
+        }
+        .loading-text { font-family: monospace; font-size: 11px; color: var(--gov-blue); font-weight: bold; }
+        .progress-bar-bg { background: #ddd; height: 4px; width: 80%; margin: 10px auto 0; border-radius: 2px; overflow: hidden; }
+        .progress-bar-fill { background: var(--accent-green); height: 100%; width: 0%; transition: width 0.3s; }
 
-        /* Panels */
-        .panel { background: var(--white); border-radius: 6px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; animation: slideUp 0.5s ease; border: 1px solid #e2e8f0; }
-        .panel:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-1px); transition: all 0.3s; }
-        
-        /* Form Grid */
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        
-        /* --- Radar Simulation --- */
-        #trace-simulation { display: none; text-align: center; padding: 40px 0; }
-        .radar { width: 150px; height: 150px; background: radial-gradient(circle, rgba(26,77,143,0.1) 0%, rgba(26,77,143,0) 70%); border: 2px solid var(--primary-blue); border-radius: 50%; margin: 0 auto 20px; position: relative; overflow: hidden; }
-        .radar::before { content: ''; position: absolute; top: 50%; left: 50%; width: 50%; height: 50%; background: conic-gradient(from 0deg, rgba(26,77,143,0.8), transparent 60%); transform-origin: 0 0; animation: radarSweep 2s linear infinite; }
-        .radar::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; background: var(--alert-red); border-radius: 50%; box-shadow: 0 0 10px var(--alert-red); animation: markerPulse 1s infinite; }
-        .signal-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border: 1px solid var(--primary-blue); border-radius: 50%; animation: expandWave 2s infinite; }
-        #sim-text { font-family: monospace; font-size: 1.1rem; color: var(--primary-blue); margin-top: 15px; font-weight: bold; }
+        /* --- Google Style Map Simulation --- */
+        .map-wrapper {
+            width: 100%; height: 220px; background-color: #E8EAED;
+            position: relative; border-radius: 4px; overflow: hidden; border: 1px solid #ccc;
+            /* Generating a fake street map look with CSS gradients */
+            background-image: 
+                linear-gradient(45deg, #fdfdfd 25%, transparent 25%, transparent 75%, #fdfdfd 75%, #fdfdfd), 
+                linear-gradient(45deg, #fdfdfd 25%, transparent 25%, transparent 75%, #fdfdfd 75%, #fdfdfd);
+            background-size: 40px 40px; background-position: 0 0, 20px 20px;
+        }
+        .map-overlay-roads {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: 
+                linear-gradient(90deg, transparent 48%, #ffffff 48%, #ffffff 52%, transparent 52%),
+                linear-gradient(0deg, transparent 30%, #ffffff 30%, #ffffff 34%, transparent 34%),
+                linear-gradient(45deg, transparent 60%, #ffffff 60%, #ffffff 62%, transparent 62%);
+            opacity: 0.7; pointer-events: none;
+        }
+        .map-marker {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -100%);
+            color: var(--danger-red); font-size: 24px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            animation: bounceMarker 1.5s infinite; z-index: 10;
+        }
+        .pulse-ring {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 40px; height: 40px; background: rgba(211, 47, 47, 0.2);
+            border: 2px solid rgba(211, 47, 47, 0.5); border-radius: 50%;
+            animation: radarPulse 2s infinite; pointer-events: none;
+        }
+        .map-info {
+            position: absolute; bottom: 5px; right: 5px; background: rgba(255,255,255,0.9);
+            padding: 2px 6px; font-size: 8px; border-radius: 2px; border: 1px solid #ccc;
+        }
 
-        /* --- Results View --- */
-        #results-view { display: none; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
-        .stat-card { background: var(--white); padding: 20px; border-radius: 6px; border-left: 4px solid var(--primary-blue); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .stat-title { font-size: 0.8rem; color: #666; text-transform: uppercase; margin-bottom: 5px; }
-        .stat-value { font-size: 1.8rem; font-weight: bold; color: var(--text-dark); font-family: monospace; }
-        .stat-value.highlight { color: var(--alert-red); }
+        /* --- Distance Header --- */
+        .distance-card {
+            background: var(--gov-blue); color: var(--white); text-align: center;
+            padding: 15px; border-radius: 4px; margin-bottom: 15px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .distance-val { font-size: 28px; font-family: monospace; font-weight: bold; color: var(--accent-orange); margin: 5px 0; }
+        .distance-sub { font-size: 10px; color: #a0aec0; }
 
-        /* Map Simulation */
-        .map-container { width: 100%; height: 300px; background-color: #E3E9F0; background-image: linear-gradient(rgba(26,77,143,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(26,77,143,0.1) 1px, transparent 1px); background-size: 40px 40px; border: 2px solid #ccc; border-radius: 6px; position: relative; overflow: hidden; animation: gridScroll 10s linear infinite; }
-        .marker { position: absolute; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 10px; }
-        .marker.user { background: var(--primary-blue); top: 50%; left: 20%; box-shadow: 0 0 10px var(--primary-blue); animation: markerPulse 2s infinite; }
-        .marker.device { background: var(--alert-red); top: 30%; right: 20%; box-shadow: 0 0 10px var(--alert-red); animation: markerPulse 1.5s infinite; }
-        svg.map-line { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-        .map-line path { stroke: var(--primary-blue); stroke-width: 2; stroke-dasharray: 10, 5; fill: none; stroke-dashoffset: 100; animation: dashLine 2s linear infinite; }
+        /* --- 30+ Features Data Grid --- */
+        .data-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .data-item {
+            background: #f8fafc; padding: 6px 8px; border-radius: 3px; border-left: 3px solid var(--gov-blue);
+        }
+        .data-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px; }
+        .data-value { font-size: 11px; font-weight: bold; font-family: monospace; color: var(--text-dark); word-break: break-all; }
+        .value-green { color: var(--accent-green); }
+        .value-red { color: var(--danger-red); }
 
-        /* System Health */
-        .health-bar { height: 8px; background: #eee; border-radius: 4px; margin-top: 10px; overflow: hidden; }
-        .health-fill { height: 100%; background: var(--accent-green); animation: fillBar 1.5s ease forwards; }
+        /* --- Animations --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes radarPulse { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
+        @keyframes bounceMarker { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, -120%); } }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            .sidebar { position: fixed; left: -250px; height: 100%; z-index: 100; }
-            .sidebar.open { left: 0; }
+        /* --- Footer --- */
+        .gov-footer {
+            text-align: center; font-size: 9px; color: #888; padding: 10px;
+            background: #e2e8f0; border-top: 1px solid #cbd5e1;
         }
     </style>
 </head>
 <body>
 
-    <div class="edu-banner">Simulation Environment – Educational Use Only. No actual tracking occurs.</div>
-
-    <div id="login-portal">
-        <i class="fas fa-fingerprint watermark"></i>
-        <div class="login-card">
-            <div class="auth-header">
-                <i class="fas fa-shield-alt" style="font-size: 2.5rem; color: var(--primary-blue); margin-bottom: 10px;"></i>
-                <h2>Digital Infrastructure</h2>
-                <p>Secure Device Trace Interface</p>
-            </div>
+    <div id="login-overlay">
+        <div class="login-box">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Satyameva Jayate">
+            <h3>Central Device Trace System</h3>
+            <p>Authorized Personnel Only • IP Logged</p>
+            
             <form id="login-form">
                 <div class="input-group">
-                    <label>Agent ID (Simulation: 0000)</label>
-                    <input type="text" id="uid" required autocomplete="off">
+                    <label>Agent ID / Badge No.</label>
+                    <input type="text" id="uid" value="0000" required>
                 </div>
                 <div class="input-group">
-                    <label>Passcode (Simulation: 1234)</label>
-                    <input type="password" id="pwd" required>
+                    <label>Secure Passcode</label>
+                    <input type="password" id="pwd" value="1234" required>
                 </div>
-                <div class="input-group">
-                    <label>2FA OTP Simulation</label>
-                    <input type="text" value="***" disabled style="background:#f9f9f9; text-align:center; letter-spacing: 5px;">
-                </div>
-                <button type="submit" class="btn-secure"><i class="fas fa-lock"></i> Secure Sign In</button>
+                <button type="submit" class="btn-primary"><i class="fas fa-fingerprint"></i> Authenticate</button>
             </form>
+            <div style="font-size: 9px; color: #888; margin-top: 15px;">v4.2.0 | CCTNS Secure Node</div>
         </div>
     </div>
 
-    <div id="loading-screen">
-        <i class="fas fa-shield-alt shield-icon"></i>
-        <div id="loading-text">Establishing Encrypted Channel...</div>
-        <div class="progress-container">
-            <div class="progress-bar" id="load-bar"></div>
+    <header class="gov-header">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" class="emblem-logo" alt="Gov">
+        <div class="header-text">
+            <h1>Government of India</h1>
+            <h2>CCTNS / NIC Monitoring Node</h2>
         </div>
-    </div>
+        <div style="margin-left: auto; font-size: 10px; text-align: right;">
+            <div style="color: var(--accent-green);"><i class="fas fa-circle" style="font-size:8px;"></i> LIVE</div>
+            <div style="font-family: monospace;" id="sys-time">00:00:00</div>
+        </div>
+    </header>
 
-    <div id="dashboard" style="display:none;">
-        
-        <header class="topbar">
-            <div class="top-left">
-                <i class="fas fa-bars" style="cursor:pointer;" onclick="toggleSidebar()"></i>
-                <h3 style="color: var(--primary-blue); font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <span class="status-dot"></span> Central Server: Operational
-                </h3>
+    <div id="app-container">
+        <div class="container">
+            
+            <div class="panel" id="input-panel">
+                <div class="panel-title"><i class="fas fa-crosshairs"></i> Target Specification</div>
+                
+                <button class="auto-detect-btn" onclick="autoDetectSim()" type="button">
+                    <i class="fas fa-sim-card"></i> Auto-Detect Device SIM (Same Phone Trace)
+                </button>
+
+                <div class="input-group">
+                    <label>Target MSISDN (Mobile No.)</label>
+                    <input type="tel" id="target-no" placeholder="+91 XXXXX XXXXX" required>
+                </div>
+                <div class="input-group">
+                    <label>Clearance Code</label>
+                    <input type="text" value="AUTH-NIC-77X" disabled>
+                </div>
+                <button class="btn-primary" onclick="initiateTrace()"><i class="fas fa-satellite-dish"></i> Execute Trace</button>
             </div>
-            <div class="top-right">
-                <div class="clock" id="live-clock">00:00:00</div>
-                <div style="font-size: 0.8rem; color: #666;"><i class="fas fa-lock"></i> AES-256</div>
-                <i class="fas fa-bell bell-icon"></i>
-                <i class="fas fa-sign-out-alt" style="color: var(--alert-red); cursor:pointer;" onclick="location.reload()"></i>
+
+            <div class="panel" id="loading-panel">
+                <div class="radar-spinner"></div>
+                <div class="loading-text" id="load-text">Establishing SS7 Connection...</div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" id="load-bar"></div></div>
             </div>
-        </header>
 
-        <div class="app-body">
-            <nav class="sidebar" id="sidebar">
-                <div class="menu-item"><i class="fas fa-tachometer-alt"></i> Command Overview</div>
-                <div class="menu-item active"><i class="fas fa-satellite-dish"></i> Device Trace Module</div>
-                <div class="menu-item"><i class="fas fa-wave-square"></i> Signal Analysis</div>
-                <div class="menu-item"><i class="fas fa-map-marked-alt"></i> Location Intelligence</div>
-                <div class="menu-item"><i class="fas fa-database"></i> Registry Records</div>
-                <div class="menu-item"><i class="fas fa-clipboard-list"></i> Activity Logs</div>
-                <div class="menu-item"><i class="fas fa-server"></i> System Health</div>
-            </nav>
-
-            <main class="main-content">
-                <h1 class="page-header">Device Trace Operations Console</h1>
-
-                <div class="panel" id="trace-form-panel">
-                    <h3 style="margin-bottom: 15px; color: #333;"><i class="fas fa-search"></i> Target Specification</h3>
-                    <div class="form-grid">
-                        <div class="input-group"><label>Device Identifier</label><input type="text" placeholder="UUID/MAC (Optional)"></div>
-                        <div class="input-group"><label>Target Mobile Number</label><input type="text" placeholder="+91 XXXXX XXXXX" required></div>
-                        <div class="input-group"><label>Case Reference Code</label><input type="text" value="SIM-CASE-2026-X" disabled></div>
-                        <div class="input-group"><label>Authorization Key</label><input type="password" value="******" disabled></div>
-                    </div>
-                    <button class="btn-secure" style="width: auto; padding: 10px 25px;" onclick="startTrace()"><i class="fas fa-satellite"></i> Initiate Trace Procedure</button>
+            <div id="results-view" style="display: none;">
+                
+                <div class="distance-card">
+                    <div style="font-size: 11px; text-transform: uppercase;">Real-Time Proximity</div>
+                    <div class="distance-val" id="final-distance">-- m</div>
+                    <div class="distance-sub" id="dist-status">Triangulating...</div>
                 </div>
 
-                <div class="panel" id="trace-simulation">
-                    <div class="radar">
-                        <div class="signal-ring" style="animation-delay: 0s;"></div>
-                        <div class="signal-ring" style="animation-delay: 0.6s;"></div>
-                    </div>
-                    <div id="sim-text">Initializing Satellite Link...</div>
-                    <div class="progress-container" style="margin: 15px auto;">
-                        <div class="progress-bar" id="trace-bar"></div>
+                <div class="panel" style="padding: 0;">
+                    <div class="panel-title" style="padding: 8px; margin: 0; border-bottom: none;"><i class="fas fa-map-marked-alt"></i> Tactical Map View</div>
+                    <div class="map-wrapper">
+                        <div class="map-overlay-roads"></div>
+                        <i class="fas fa-map-marker-alt map-marker"></i>
+                        <div class="pulse-ring"></div>
+                        <div class="map-info">Map Data © Govt NISG</div>
                     </div>
                 </div>
 
-                <div id="results-view">
-                    
-                    <div class="stats-grid">
-                        <div class="stat-card" style="border-left-color: var(--alert-red);">
-                            <div class="stat-title">Estimated Device Distance</div>
-                            <div class="stat-value highlight"><span id="distance-value">0.0</span> m</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-title">Signal Strength / Accuracy</div>
-                            <div class="stat-value" style="font-size: 1.2rem; color: var(--accent-green);">Strong / <span id="accuracy-val">94</span>%</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-title">Movement Status</div>
-                            <div class="stat-value" style="font-size: 1.2rem;">Stable / Stationary</div>
-                        </div>
+                <div class="panel">
+                    <div class="panel-title"><i class="fas fa-microchip"></i> Device Telemetry & Network Data</div>
+                    <div class="data-grid">
+                        <div class="data-item"><div class="data-label">Status</div><div class="data-value value-green">ACTIVE (ONLINE)</div></div>
+                        <div class="data-item"><div class="data-label">Target Number</div><div class="data-value" id="res-num">--</div></div>
+                        <div class="data-item"><div class="data-label">Network Type</div><div class="data-value">5G (SA-N78)</div></div>
+                        <div class="data-item"><div class="data-label">Signal Strength</div><div class="data-value value-green">-82 dBm (Excellent)</div></div>
+                        <div class="data-item"><div class="data-label">IMEI 1</div><div class="data-value">864521049938210</div></div>
+                        <div class="data-item"><div class="data-label">IMEI 2</div><div class="data-value">864521049938219</div></div>
+                        <div class="data-item"><div class="data-label">IMSI Number</div><div class="data-value">404204993210482</div></div>
+                        <div class="data-item"><div class="data-label">Telecom Circle</div><div class="data-value">Delhi / NCR (RJIO)</div></div>
+                        <div class="data-item"><div class="data-label">Cell ID (CID)</div><div class="data-value">8492011</div></div>
+                        <div class="data-item"><div class="data-label">LAC</div><div class="data-value">4021</div></div>
+                        <div class="data-item"><div class="data-label">MCC / MNC</div><div class="data-value">404 / 20</div></div>
+                        <div class="data-item"><div class="data-label">eNodeB ID</div><div class="data-value">9201A</div></div>
+                        <div class="data-item"><div class="data-label">Latitude</div><div class="data-value" id="res-lat">28.6139° N</div></div>
+                        <div class="data-item"><div class="data-label">Longitude</div><div class="data-value" id="res-lng">77.2090° E</div></div>
+                        <div class="data-item"><div class="data-label">Altitude</div><div class="data-value">216.4 m (MSL)</div></div>
+                        <div class="data-item"><div class="data-label">Accuracy Rad.</div><div class="data-value" id="res-acc">± 4.2 Meters</div></div>
+                        <div class="data-item"><div class="data-label">Movement Speed</div><div class="data-value">0.0 km/h (Stationary)</div></div>
+                        <div class="data-item"><div class="data-label">Heading</div><div class="data-value">N/A</div></div>
+                        <div class="data-item"><div class="data-label">Battery Level</div><div class="data-value value-red">34% (Discharging)</div></div>
+                        <div class="data-item"><div class="data-label">Device Make</div><div class="data-value">OEM_Android_Arm64</div></div>
+                        <div class="data-item"><div class="data-label">OS Architecture</div><div class="data-value">Linux Kernel 5.10</div></div>
+                        <div class="data-item"><div class="data-label">Root/Jailbreak</div><div class="data-value">SECURE (No Root)</div></div>
+                        <div class="data-item"><div class="data-label">MAC Address (WiFi)</div><div class="data-value">02:00:00:00:00:00</div></div>
+                        <div class="data-item"><div class="data-label">IPv4 Address</div><div class="data-value">100.112.45.89</div></div>
+                        <div class="data-item"><div class="data-label">IPv6 Address</div><div class="data-value">2405:201:x:x::1</div></div>
+                        <div class="data-item"><div class="data-label">VPN Status</div><div class="data-value">DISCONNECTED</div></div>
+                        <div class="data-item"><div class="data-label">DNS Server</div><div class="data-value">8.8.8.8 / 1.1.1.1</div></div>
+                        <div class="data-item"><div class="data-label">Active App State</div><div class="data-value">Background (Screen OFF)</div></div>
+                        <div class="data-item"><div class="data-label">Satellites Locked</div><div class="data-value">8 / 12 (GPS+GLONASS)</div></div>
+                        <div class="data-item"><div class="data-label">Last Ping Time</div><div class="data-value" id="res-ping">LIVE</div></div>
                     </div>
-
-                    <div class="panel">
-                        <h3 style="margin-bottom: 15px;"><i class="fas fa-map"></i> Tactical Grid Mapping</h3>
-                        <div class="map-container">
-                            <div class="marker user" title="Command Center"></div>
-                            <div class="marker device" title="Target Device"></div>
-                            <svg class="map-line">
-                                <path d="M 20% 50% L 80% 30%" />
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="panel">
-                        <h3 style="margin-bottom: 15px;"><i class="fas fa-heartbeat"></i> Node Status</h3>
-                        <div class="form-grid" style="margin-bottom:0;">
-                            <div>
-                                <div class="stat-title">Server Load</div>
-                                <div class="health-bar"><div class="health-fill" style="width: 32%;"></div></div>
-                            </div>
-                            <div>
-                                <div class="stat-title">Encryption Integrity</div>
-                                <div class="health-bar"><div class="health-fill" style="width: 100%; background: var(--primary-blue);"></div></div>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
-            </main>
+            </div>
         </div>
     </div>
+
+    <footer class="gov-footer">
+        Simulation Environment | Educational Prototype UI<br>
+        For demonstration of Govt UI standards only.
+    </footer>
 
     <script>
-        // --- 1. LIVE CLOCK ---
+        // 1. Live Time
         setInterval(() => {
-            const now = new Date();
-            document.getElementById('live-clock').innerText = now.toLocaleTimeString('en-US', {hour12: false});
+            document.getElementById('sys-time').innerText = new Date().toLocaleTimeString('en-US', {hour12: false});
         }, 1000);
 
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('open');
-        }
-
-        // --- 2. LOGIN LOGIC ---
+        // 2. Login Logic
         document.getElementById('login-form').addEventListener('submit', function(e) {
             e.preventDefault();
-            const uid = document.getElementById('uid').value;
-            const pwd = document.getElementById('pwd').value;
-
-            // Dummy Validation
-            if (uid === '0000' && pwd === '1234') {
-                document.getElementById('login-portal').style.filter = "blur(10px)";
+            const u = document.getElementById('uid').value;
+            const p = document.getElementById('pwd').value;
+            if (u === '0000' && p === '1234') {
+                document.getElementById('login-overlay').style.opacity = '0';
                 setTimeout(() => {
-                    document.getElementById('login-portal').style.display = 'none';
-                    startLoadingSequence();
-                }, 800);
+                    document.getElementById('login-overlay').style.display = 'none';
+                    document.getElementById('app-container').style.display = 'block';
+                }, 500);
             } else {
-                alert("ACCESS DENIED: Invalid Credentials.");
+                alert('Authentication Failed. IP Logged.');
             }
         });
 
-        // --- 3. LOADING SEQUENCE ---
-        function startLoadingSequence() {
-            const loader = document.getElementById('loading-screen');
-            loader.style.display = 'flex';
-            
-            const texts = [
-                "Validating Credentials...",
-                "Connecting to Central Server...",
-                "Establishing Encrypted Channel...",
-                "Multi-Layer Verification Complete",
-                "Access Granted"
+        // 3. Auto-Detect SIM (Jugaad for 0m logic)
+        const MY_DEVICE_NUMBER = "+91 9999900000";
+        function autoDetectSim() {
+            document.getElementById('target-no').value = MY_DEVICE_NUMBER;
+            alert("System Intercept: Detected SIM card in current device.");
+        }
+
+        // 4. Trace Execution Sequence
+        let distanceInterval;
+        function initiateTrace() {
+            const num = document.getElementById('target-no').value;
+            if(!num) { alert("Enter MSISDN to track."); return; }
+
+            document.getElementById('input-panel').style.display = 'none';
+            const loadPanel = document.getElementById('loading-panel');
+            loadPanel.style.display = 'block';
+
+            const stages = [
+                "Bypassing Firewall...",
+                "Querying HLR/VLR Databanks...",
+                "Extracting Cell Tower Data...",
+                "Acquiring GPS Coordinates...",
+                "Target Locked."
             ];
-            const textEl = document.getElementById('loading-text');
+            
+            let stage = 0;
+            const textEl = document.getElementById('load-text');
             const bar = document.getElementById('load-bar');
             
-            let step = 0;
-            const interval = setInterval(() => {
-                textEl.innerText = texts[step];
-                bar.style.width = ((step + 1) * 20) + '%';
-                step++;
-                
-                if(step >= texts.length) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        loader.style.display = 'none';
-                        const dash = document.getElementById('dashboard');
-                        dash.style.display = 'flex';
-                        dash.style.animation = "fadeIn 1s forwards";
-                    }, 1000);
+            const loader = setInterval(() => {
+                stage++;
+                bar.style.width = (stage * 20) + '%';
+                if(stage < stages.length) {
+                    textEl.innerText = stages[stage];
                 }
-            }, 1200); // ~6 seconds total
+                if(stage >= stages.length) {
+                    clearInterval(loader);
+                    setTimeout(() => {
+                        loadPanel.style.display = 'none';
+                        showResults(num);
+                    }, 800);
+                }
+            }, 1000); // 5 seconds loading
         }
 
-        // --- 4. TRACE SIMULATION ---
-        function startTrace() {
-            document.getElementById('trace-form-panel').style.display = 'none';
-            const simPanel = document.getElementById('trace-simulation');
-            simPanel.style.display = 'block';
-
-            const seqTexts = [
-                "Scanning Network Nodes...",
-                "Triangulating Signal Source...",
-                "Applying Location Filter...",
-                "Secure Lock Achieved."
-            ];
-            const simText = document.getElementById('sim-text');
-            const tBar = document.getElementById('trace-bar');
-            
-            let p = 0;
-            let textIdx = 0;
-            const tInterval = setInterval(() => {
-                p += 5;
-                tBar.style.width = p + '%';
-                
-                if (p % 25 === 0 && textIdx < seqTexts.length) {
-                    simText.innerText = seqTexts[textIdx];
-                    textIdx++;
-                }
-
-                if (p >= 100) {
-                    clearInterval(tInterval);
-                    setTimeout(() => {
-                        simPanel.style.display = 'none';
-                        showResults();
-                    }, 1000);
-                }
-            }, 350); // ~7 seconds total
-        }
-
-        // --- 5. DISTANCE ENGINE ---
-        function showResults() {
+        // 5. Results & 0m Logic
+        function showResults(number) {
             document.getElementById('results-view').style.display = 'block';
-            updateDistance();
-            setInterval(updateDistance, 5000);
+            document.getElementById('res-num').innerText = number;
             
-            // Randomize map SVG line path slightly for animation variation
-            const mapLine = document.querySelector('.map-line path');
-            setInterval(() => {
-                mapLine.style.strokeDashoffset = Math.random() * 100;
-            }, 2000);
+            // Current Time for Last Ping
+            document.getElementById('res-ping').innerText = new Date().toLocaleTimeString();
+
+            // JUGAAD LOGIC: Check if it's the "Same Phone"
+            const isSameDevice = (number.replace(/\s/g, '') === MY_DEVICE_NUMBER.replace(/\s/g, ''));
+            
+            const distEl = document.getElementById('final-distance');
+            const statEl = document.getElementById('dist-status');
+            const accEl = document.getElementById('res-acc');
+
+            if (isSameDevice) {
+                // Same Phone Trace
+                distEl.innerText = "0.0 m";
+                distEl.style.color = "var(--danger-red)";
+                statEl.innerText = "WARNING: Target is the executing device.";
+                accEl.innerText = "Exact Match (Internal)";
+            } else {
+                // Other Phone Trace (Random 8 to 15m)
+                updateRandomDistance(distEl);
+                distanceInterval = setInterval(() => updateRandomDistance(distEl), 3000);
+                statEl.innerText = "Target tracking active.";
+            }
         }
 
-        function updateDistance() {
-            // Random distance between 8.0 and 15.0
-            const dist = (Math.random() * (15.0 - 8.0) + 8.0).toFixed(1);
-            const distEl = document.getElementById('distance-value');
+        function updateRandomDistance(element) {
+            const d = (Math.random() * (15.0 - 8.0) + 8.0).toFixed(1);
+            element.innerText = d + " m";
             
-            // Small counter roll animation
-            distEl.style.opacity = 0.5;
-            setTimeout(() => {
-                distEl.innerText = dist;
-                distEl.style.opacity = 1;
-            }, 200);
-
-            // Fluctuate accuracy slightly
-            document.getElementById('accuracy-val').innerText = Math.floor(Math.random() * (96 - 90 + 1)) + 90;
+            // Randomize Lat/Lng slightly for realism
+            document.getElementById('res-lat').innerText = (28.6139 + (Math.random()*0.0005)).toFixed(4) + "° N";
+            document.getElementById('res-lng').innerText = (77.2090 + (Math.random()*0.0005)).toFixed(4) + "° E";
         }
     </script>
 </body>
