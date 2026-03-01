@@ -1,399 +1,235 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CCTNS Secure Node - Govt of India</title>
+    <title>NIC - Mobile Tracking System (Internal)</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* --- Core Variables (Govt / Police Theme) --- */
         :root {
-            --bg-body: #eaeff3;
-            --gov-blue: #002244;
-            --gov-blue-light: #003366;
-            --accent-orange: #FF9933;
-            --accent-green: #138808;
-            --danger-red: #D32F2F;
-            --text-dark: #111827;
-            --text-muted: #6B7280;
-            --white: #FFFFFF;
-            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --nic-blue: #0056b3;
+            --gov-grey: #f0f2f5;
+            --text-main: #212529;
+            --success: #28a745;
+            --danger: #dc3545;
+            --white: #ffffff;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
-        body { background-color: var(--bg-body); color: var(--text-dark); font-size: 12px; overflow-x: hidden; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: var(--gov-grey); color: var(--text-main); font-size: 11px; }
 
-        /* --- Header / Navigation --- */
-        .gov-header {
-            background-color: var(--gov-blue);
-            color: var(--white);
+        /* --- NIC Official Header --- */
+        .nic-header {
+            background: var(--white);
+            border-bottom: 2px solid var(--nic-blue);
+            padding: 5px 12px;
             display: flex;
             align-items: center;
-            padding: 8px 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            justify-content: space-between;
             position: fixed; top: 0; width: 100%; z-index: 1000;
         }
-        .emblem-logo { height: 40px; margin-right: 12px; filter: drop-shadow(0 0 2px rgba(255,255,255,0.5)); }
-        .header-text h1 { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
-        .header-text h2 { font-size: 10px; font-weight: 400; color: #cbd5e1; }
-        
-        /* --- Login Overlay --- */
-        #login-overlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: linear-gradient(135deg, var(--gov-blue) 0%, #001122 100%);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 2000; transition: opacity 0.5s ease;
-        }
-        .login-box {
-            background: var(--white); padding: 25px 20px; border-radius: 4px;
-            width: 85%; max-width: 320px; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-            border-top: 5px solid var(--accent-orange); text-align: center;
-        }
-        .login-box img { height: 60px; margin-bottom: 10px; }
-        .login-box h3 { font-size: 14px; margin-bottom: 5px; color: var(--gov-blue); }
-        .login-box p { font-size: 10px; color: var(--text-muted); margin-bottom: 20px; }
-        .input-group { margin-bottom: 12px; text-align: left; }
-        .input-group label { display: block; font-size: 10px; font-weight: bold; margin-bottom: 4px; color: #444; }
-        .input-group input {
-            width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 3px;
-            font-size: 12px; outline: none; background: #f8fafc;
-        }
-        .input-group input:focus { border-color: var(--gov-blue); background: #fff; }
-        .btn-primary {
-            background: var(--gov-blue); color: var(--white); border: none;
-            width: 100%; padding: 10px; font-size: 12px; font-weight: bold;
-            border-radius: 3px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: background 0.2s;
-        }
-        .btn-primary:active { background: var(--gov-blue-light); }
+        .nic-logo-box { display: flex; align-items: center; gap: 8px; }
+        .nic-logo-box img { height: 32px; }
+        .gov-text { line-height: 1.1; }
+        .gov-text b { font-size: 11px; color: var(--nic-blue); display: block; }
+        .gov-text span { font-size: 8px; color: #555; text-transform: uppercase; }
 
-        /* --- Main App Container --- */
-        #app-container { display: none; padding-top: 60px; padding-bottom: 30px; animation: fadeIn 0.8s; }
-        .container { padding: 10px; max-width: 800px; margin: 0 auto; }
-        
-        /* --- Panels --- */
-        .panel {
-            background: var(--white); border-radius: 4px; padding: 12px;
-            margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            border: 1px solid #e2e8f0;
+        /* --- Login Screen --- */
+        #login-screen {
+            position: fixed; inset: 0; background: var(--gov-grey);
+            display: flex; align-items: center; justify-content: center; z-index: 2000;
         }
-        .panel-title {
-            font-size: 12px; color: var(--gov-blue); font-weight: bold;
-            border-bottom: 1px solid #eee; padding-bottom: 6px; margin-bottom: 10px;
-            display: flex; align-items: center; gap: 6px; text-transform: uppercase;
+        .login-card {
+            background: var(--white); padding: 25px; border-radius: 2px;
+            width: 85%; max-width: 300px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 1px solid #ddd; text-align: center;
         }
+        .login-card h3 { color: var(--nic-blue); font-size: 14px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        .login-card input { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; font-size: 12px; }
+        .btn-gov { background: var(--nic-blue); color: white; border: none; width: 100%; padding: 10px; font-weight: bold; cursor: pointer; }
 
-        /* --- Auto Detect Sim --- */
-        .auto-detect-btn {
-            background: #eef2f6; border: 1px dashed var(--gov-blue); color: var(--gov-blue);
-            width: 100%; padding: 6px; font-size: 10px; border-radius: 3px; margin-bottom: 10px;
-            cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; gap: 5px;
-        }
+        /* --- Dashboard --- */
+        #main-app { display: none; padding-top: 55px; }
+        .panel { background: white; margin: 8px; padding: 12px; border: 1px solid #dee2e6; border-radius: 2px; }
+        .panel-title { font-size: 10px; font-weight: bold; color: #666; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
 
-        /* --- Loading Simulation --- */
-        #loading-panel { display: none; text-align: center; padding: 20px 0; }
-        .radar-spinner {
-            width: 60px; height: 60px; border: 3px solid rgba(0,34,68,0.1);
-            border-top: 3px solid var(--gov-blue); border-radius: 50%;
-            margin: 0 auto 15px; animation: spin 1s linear infinite;
+        /* --- Google Map Simulation (Tactical Green) --- */
+        .map-container {
+            height: 250px; background: #9db380; /* Tactical Green Background */
+            position: relative; overflow: hidden; border: 1px solid #888;
+            background-image: radial-gradient(#8ca370 1px, transparent 1px);
+            background-size: 20px 20px;
         }
-        .loading-text { font-family: monospace; font-size: 11px; color: var(--gov-blue); font-weight: bold; }
-        .progress-bar-bg { background: #ddd; height: 4px; width: 80%; margin: 10px auto 0; border-radius: 2px; overflow: hidden; }
-        .progress-bar-fill { background: var(--accent-green); height: 100%; width: 0%; transition: width 0.3s; }
+        .marker { position: absolute; transform: translate(-50%, -100%); transition: all 1s ease; }
+        .marker-label { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); background: white; padding: 1px 4px; font-size: 8px; border: 1px solid #000; white-space: nowrap; font-weight: bold; }
+        .marker-icon { font-size: 20px; }
+        .marker.target { color: var(--danger); top: 40%; left: 60%; }
+        .marker.own { color: var(--nic-blue); top: 60%; left: 40%; }
+        .pulse { position: absolute; border: 2px solid rgba(220,53,69,0.5); border-radius: 50%; animation: pulse 2s infinite; pointer-events: none; transform: translate(-50%, -50%); }
 
-        /* --- Google Style Map Simulation --- */
-        .map-wrapper {
-            width: 100%; height: 220px; background-color: #E8EAED;
-            position: relative; border-radius: 4px; overflow: hidden; border: 1px solid #ccc;
-            /* Generating a fake street map look with CSS gradients */
-            background-image: 
-                linear-gradient(45deg, #fdfdfd 25%, transparent 25%, transparent 75%, #fdfdfd 75%, #fdfdfd), 
-                linear-gradient(45deg, #fdfdfd 25%, transparent 25%, transparent 75%, #fdfdfd 75%, #fdfdfd);
-            background-size: 40px 40px; background-position: 0 0, 20px 20px;
-        }
-        .map-overlay-roads {
-            position: absolute; top:0; left:0; width:100%; height:100%;
-            background: 
-                linear-gradient(90deg, transparent 48%, #ffffff 48%, #ffffff 52%, transparent 52%),
-                linear-gradient(0deg, transparent 30%, #ffffff 30%, #ffffff 34%, transparent 34%),
-                linear-gradient(45deg, transparent 60%, #ffffff 60%, #ffffff 62%, transparent 62%);
-            opacity: 0.7; pointer-events: none;
-        }
-        .map-marker {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -100%);
-            color: var(--danger-red); font-size: 24px; text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-            animation: bounceMarker 1.5s infinite; z-index: 10;
-        }
-        .pulse-ring {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 40px; height: 40px; background: rgba(211, 47, 47, 0.2);
-            border: 2px solid rgba(211, 47, 47, 0.5); border-radius: 50%;
-            animation: radarPulse 2s infinite; pointer-events: none;
-        }
-        .map-info {
-            position: absolute; bottom: 5px; right: 5px; background: rgba(255,255,255,0.9);
-            padding: 2px 6px; font-size: 8px; border-radius: 2px; border: 1px solid #ccc;
-        }
+        /* --- Data List --- */
+        .data-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
+        .data-label { color: #777; font-size: 9px; }
+        .data-value { font-weight: bold; font-family: monospace; color: #222; }
+        .status-pill { background: #eee; padding: 1px 5px; border-radius: 10px; font-size: 8px; }
+        .on-air { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
 
-        /* --- Distance Header --- */
-        .distance-card {
-            background: var(--gov-blue); color: var(--white); text-align: center;
-            padding: 15px; border-radius: 4px; margin-bottom: 15px;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
-        }
-        .distance-val { font-size: 28px; font-family: monospace; font-weight: bold; color: var(--accent-orange); margin: 5px 0; }
-        .distance-sub { font-size: 10px; color: #a0aec0; }
+        /* --- Call Log Intercept --- */
+        .call-log { background: #fdfdfd; padding: 8px; margin-top: 10px; border: 1px dashed #ccc; }
+        .log-entry { font-size: 9px; margin-bottom: 3px; color: #555; }
 
-        /* --- 30+ Features Data Grid --- */
-        .data-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-        .data-item {
-            background: #f8fafc; padding: 6px 8px; border-radius: 3px; border-left: 3px solid var(--gov-blue);
-        }
-        .data-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px; }
-        .data-value { font-size: 11px; font-weight: bold; font-family: monospace; color: var(--text-dark); word-break: break-all; }
-        .value-green { color: var(--accent-green); }
-        .value-red { color: var(--danger-red); }
-
-        /* --- Animations --- */
+        @keyframes pulse { 0% { width: 10px; height: 10px; opacity: 1; } 100% { width: 60px; height: 60px; opacity: 0; } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes radarPulse { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
-        @keyframes bounceMarker { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, -120%); } }
 
-        /* --- Footer --- */
-        .gov-footer {
-            text-align: center; font-size: 9px; color: #888; padding: 10px;
-            background: #e2e8f0; border-top: 1px solid #cbd5e1;
-        }
+        .footer-sec { text-align: center; font-size: 8px; color: #999; padding: 10px; }
     </style>
 </head>
 <body>
 
-    <div id="login-overlay">
-        <div class="login-box">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Satyameva Jayate">
-            <h3>Central Device Trace System</h3>
-            <p>Authorized Personnel Only • IP Logged</p>
-            
-            <form id="login-form">
-                <div class="input-group">
-                    <label>Agent ID / Badge No.</label>
-                    <input type="text" id="uid" value="0000" required>
-                </div>
-                <div class="input-group">
-                    <label>Secure Passcode</label>
-                    <input type="password" id="pwd" value="1234" required>
-                </div>
-                <button type="submit" class="btn-primary"><i class="fas fa-fingerprint"></i> Authenticate</button>
-            </form>
-            <div style="font-size: 9px; color: #888; margin-top: 15px;">v4.2.0 | CCTNS Secure Node</div>
+    <div id="login-screen">
+        <div class="login-card">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" style="height:50px; margin-bottom:10px;">
+            <h3>NIC SECURE GATEWAY</h3>
+            <input type="text" id="uid" placeholder="Agent ID (0000)">
+            <input type="password" id="pwd" placeholder="Passcode (1234)">
+            <button class="btn-gov" onclick="login()">LOGIN</button>
         </div>
     </div>
 
-    <header class="gov-header">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" class="emblem-logo" alt="Gov">
-        <div class="header-text">
-            <h1>Government of India</h1>
-            <h2>CCTNS / NIC Monitoring Node</h2>
+    <header class="nic-header">
+        <div class="nic-logo-box">
+            <img src="https://upload.wikimedia.org/wikipedia/hi/thumb/c/c9/NIC_logo.svg/1200px-NIC_logo.svg.png">
+            <div class="gov-text">
+                <b>National Informatics Centre</b>
+                <span>Ministry of Electronics & IT</span>
+            </div>
         </div>
-        <div style="margin-left: auto; font-size: 10px; text-align: right;">
-            <div style="color: var(--accent-green);"><i class="fas fa-circle" style="font-size:8px;"></i> LIVE</div>
-            <div style="font-family: monospace;" id="sys-time">00:00:00</div>
+        <div style="text-align:right">
+            <div style="font-size:9px; color:var(--success); font-weight:bold;"><i class="fa fa-shield"></i> SECURE</div>
+            <div id="clock" style="font-family:monospace;">00:00:00</div>
         </div>
     </header>
 
-    <div id="app-container">
-        <div class="container">
-            
-            <div class="panel" id="input-panel">
-                <div class="panel-title"><i class="fas fa-crosshairs"></i> Target Specification</div>
-                
-                <button class="auto-detect-btn" onclick="autoDetectSim()" type="button">
-                    <i class="fas fa-sim-card"></i> Auto-Detect Device SIM (Same Phone Trace)
-                </button>
-
-                <div class="input-group">
-                    <label>Target MSISDN (Mobile No.)</label>
-                    <input type="tel" id="target-no" placeholder="+91 XXXXX XXXXX" required>
-                </div>
-                <div class="input-group">
-                    <label>Clearance Code</label>
-                    <input type="text" value="AUTH-NIC-77X" disabled>
-                </div>
-                <button class="btn-primary" onclick="initiateTrace()"><i class="fas fa-satellite-dish"></i> Execute Trace</button>
+    <div id="main-app">
+        
+        <div class="panel">
+            <div class="panel-title"><i class="fa fa-search"></i> Database Query</div>
+            <input type="tel" id="phone-input" placeholder="Enter Mobile Number (+91...)" style="width:100%; padding:8px; margin-bottom:8px; border:1px solid #ccc;">
+            <div style="display:flex; gap:5px;">
+                <button class="btn-gov" onclick="startTrace(false)" style="font-size:10px;">TRACE TARGET</button>
+                <button class="btn-gov" onclick="startTrace(true)" style="background:#6c757d; font-size:10px;">TRACE OWN SIM</button>
             </div>
+        </div>
 
-            <div class="panel" id="loading-panel">
-                <div class="radar-spinner"></div>
-                <div class="loading-text" id="load-text">Establishing SS7 Connection...</div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" id="load-bar"></div></div>
-            </div>
-
-            <div id="results-view" style="display: none;">
-                
-                <div class="distance-card">
-                    <div style="font-size: 11px; text-transform: uppercase;">Real-Time Proximity</div>
-                    <div class="distance-val" id="final-distance">-- m</div>
-                    <div class="distance-sub" id="dist-status">Triangulating...</div>
+        <div class="panel" style="padding:0; overflow:hidden;">
+            <div class="panel-title" style="padding:10px 10px 0;"><i class="fa fa-map-marker-alt"></i> Tactical Grid Mapping</div>
+            <div class="map-container" id="map">
+                <div class="marker own" id="own-marker">
+                    <div class="marker-label">MY DEVICE (HQ)</div>
+                    <i class="fa fa-street-view marker-icon"></i>
                 </div>
-
-                <div class="panel" style="padding: 0;">
-                    <div class="panel-title" style="padding: 8px; margin: 0; border-bottom: none;"><i class="fas fa-map-marked-alt"></i> Tactical Map View</div>
-                    <div class="map-wrapper">
-                        <div class="map-overlay-roads"></div>
-                        <i class="fas fa-map-marker-alt map-marker"></i>
-                        <div class="pulse-ring"></div>
-                        <div class="map-info">Map Data © Govt NISG</div>
-                    </div>
-                </div>
-
-                <div class="panel">
-                    <div class="panel-title"><i class="fas fa-microchip"></i> Device Telemetry & Network Data</div>
-                    <div class="data-grid">
-                        <div class="data-item"><div class="data-label">Status</div><div class="data-value value-green">ACTIVE (ONLINE)</div></div>
-                        <div class="data-item"><div class="data-label">Target Number</div><div class="data-value" id="res-num">--</div></div>
-                        <div class="data-item"><div class="data-label">Network Type</div><div class="data-value">5G (SA-N78)</div></div>
-                        <div class="data-item"><div class="data-label">Signal Strength</div><div class="data-value value-green">-82 dBm (Excellent)</div></div>
-                        <div class="data-item"><div class="data-label">IMEI 1</div><div class="data-value">864521049938210</div></div>
-                        <div class="data-item"><div class="data-label">IMEI 2</div><div class="data-value">864521049938219</div></div>
-                        <div class="data-item"><div class="data-label">IMSI Number</div><div class="data-value">404204993210482</div></div>
-                        <div class="data-item"><div class="data-label">Telecom Circle</div><div class="data-value">Delhi / NCR (RJIO)</div></div>
-                        <div class="data-item"><div class="data-label">Cell ID (CID)</div><div class="data-value">8492011</div></div>
-                        <div class="data-item"><div class="data-label">LAC</div><div class="data-value">4021</div></div>
-                        <div class="data-item"><div class="data-label">MCC / MNC</div><div class="data-value">404 / 20</div></div>
-                        <div class="data-item"><div class="data-label">eNodeB ID</div><div class="data-value">9201A</div></div>
-                        <div class="data-item"><div class="data-label">Latitude</div><div class="data-value" id="res-lat">28.6139° N</div></div>
-                        <div class="data-item"><div class="data-label">Longitude</div><div class="data-value" id="res-lng">77.2090° E</div></div>
-                        <div class="data-item"><div class="data-label">Altitude</div><div class="data-value">216.4 m (MSL)</div></div>
-                        <div class="data-item"><div class="data-label">Accuracy Rad.</div><div class="data-value" id="res-acc">± 4.2 Meters</div></div>
-                        <div class="data-item"><div class="data-label">Movement Speed</div><div class="data-value">0.0 km/h (Stationary)</div></div>
-                        <div class="data-item"><div class="data-label">Heading</div><div class="data-value">N/A</div></div>
-                        <div class="data-item"><div class="data-label">Battery Level</div><div class="data-value value-red">34% (Discharging)</div></div>
-                        <div class="data-item"><div class="data-label">Device Make</div><div class="data-value">OEM_Android_Arm64</div></div>
-                        <div class="data-item"><div class="data-label">OS Architecture</div><div class="data-value">Linux Kernel 5.10</div></div>
-                        <div class="data-item"><div class="data-label">Root/Jailbreak</div><div class="data-value">SECURE (No Root)</div></div>
-                        <div class="data-item"><div class="data-label">MAC Address (WiFi)</div><div class="data-value">02:00:00:00:00:00</div></div>
-                        <div class="data-item"><div class="data-label">IPv4 Address</div><div class="data-value">100.112.45.89</div></div>
-                        <div class="data-item"><div class="data-label">IPv6 Address</div><div class="data-value">2405:201:x:x::1</div></div>
-                        <div class="data-item"><div class="data-label">VPN Status</div><div class="data-value">DISCONNECTED</div></div>
-                        <div class="data-item"><div class="data-label">DNS Server</div><div class="data-value">8.8.8.8 / 1.1.1.1</div></div>
-                        <div class="data-item"><div class="data-label">Active App State</div><div class="data-value">Background (Screen OFF)</div></div>
-                        <div class="data-item"><div class="data-label">Satellites Locked</div><div class="data-value">8 / 12 (GPS+GLONASS)</div></div>
-                        <div class="data-item"><div class="data-label">Last Ping Time</div><div class="data-value" id="res-ping">LIVE</div></div>
-                    </div>
+                <div class="marker target" id="target-marker" style="display:none;">
+                    <div class="marker-label">TARGET DEVICE</div>
+                    <i class="fa fa-mobile-alt marker-icon"></i>
+                    <div class="pulse" style="top:50%; left:50%;"></div>
                 </div>
             </div>
         </div>
+
+        <div id="results" style="display:none;">
+            <div class="panel">
+                <div class="panel-title"><i class="fa fa-satellite"></i> Intercepted Telemetry</div>
+                
+                <div class="data-row">
+                    <span class="data-label">Current Distance:</span>
+                    <span class="data-value" id="dist-val" style="color:var(--danger); font-size:14px;">--</span>
+                </div>
+                
+                <div class="data-row">
+                    <span class="data-label">Device Status:</span>
+                    <span class="status-pill on-air"><i class="fa fa-plane"></i> AEROPLANE MODE: ON</span>
+                </div>
+
+                <div class="data-row">
+                    <span class="data-label">Connection:</span>
+                    <span class="data-value" style="color:var(--success)">SS7 EXPLOIT ACTIVE</span>
+                </div>
+
+                <div class="data-row">
+                    <span class="data-label">IMEI Intercept:</span>
+                    <span class="data-value">864521049*****</span>
+                </div>
+
+                <div class="call-log">
+                    <div style="font-size:8px; font-weight:bold; margin-bottom:4px; color:#900;">INTERCEPTED LOGS (LAST 10m):</div>
+                    <div class="log-entry"><i class="fa fa-phone-slash"></i> Missed Call from +91 98721-XXXXX (2m ago)</div>
+                    <div class="log-entry"><i class="fa fa-envelope"></i> SMS Intercept: "OTP is 4431..." (Blocked)</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><i class="fa fa-info-circle"></i> Technical Coordinates</div>
+                <div class="data-row"><span class="data-label">Latitude:</span><span class="data-value">28.6139° N</span></div>
+                <div class="data-row"><span class="data-label">Longitude:</span><span class="data-value">77.2090° E</span></div>
+                <div class="data-row"><span class="data-label">Accuracy:</span><span class="data-value">± 2.1 Meters</span></div>
+            </div>
+        </div>
+
+        <div class="footer-sec">
+            PROPRIETARY NIC SOFTWARE - INTERNAL GOVT USE ONLY<br>
+            All actions are logged under Section 69 of IT Act.
+        </div>
     </div>
 
-    <footer class="gov-footer">
-        Simulation Environment | Educational Prototype UI<br>
-        For demonstration of Govt UI standards only.
-    </footer>
-
     <script>
-        // 1. Live Time
+        // Clock
         setInterval(() => {
-            document.getElementById('sys-time').innerText = new Date().toLocaleTimeString('en-US', {hour12: false});
+            document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-GB');
         }, 1000);
 
-        // 2. Login Logic
-        document.getElementById('login-form').addEventListener('submit', function(e) {
-            e.preventDefault();
+        // Login
+        function login() {
             const u = document.getElementById('uid').value;
             const p = document.getElementById('pwd').value;
-            if (u === '0000' && p === '1234') {
-                document.getElementById('login-overlay').style.opacity = '0';
-                setTimeout(() => {
-                    document.getElementById('login-overlay').style.display = 'none';
-                    document.getElementById('app-container').style.display = 'block';
-                }, 500);
+            if(u === '0000' && p === '1234') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
             } else {
-                alert('Authentication Failed. IP Logged.');
-            }
-        });
-
-        // 3. Auto-Detect SIM (Jugaad for 0m logic)
-        const MY_DEVICE_NUMBER = "+91 9999900000";
-        function autoDetectSim() {
-            document.getElementById('target-no').value = MY_DEVICE_NUMBER;
-            alert("System Intercept: Detected SIM card in current device.");
-        }
-
-        // 4. Trace Execution Sequence
-        let distanceInterval;
-        function initiateTrace() {
-            const num = document.getElementById('target-no').value;
-            if(!num) { alert("Enter MSISDN to track."); return; }
-
-            document.getElementById('input-panel').style.display = 'none';
-            const loadPanel = document.getElementById('loading-panel');
-            loadPanel.style.display = 'block';
-
-            const stages = [
-                "Bypassing Firewall...",
-                "Querying HLR/VLR Databanks...",
-                "Extracting Cell Tower Data...",
-                "Acquiring GPS Coordinates...",
-                "Target Locked."
-            ];
-            
-            let stage = 0;
-            const textEl = document.getElementById('load-text');
-            const bar = document.getElementById('load-bar');
-            
-            const loader = setInterval(() => {
-                stage++;
-                bar.style.width = (stage * 20) + '%';
-                if(stage < stages.length) {
-                    textEl.innerText = stages[stage];
-                }
-                if(stage >= stages.length) {
-                    clearInterval(loader);
-                    setTimeout(() => {
-                        loadPanel.style.display = 'none';
-                        showResults(num);
-                    }, 800);
-                }
-            }, 1000); // 5 seconds loading
-        }
-
-        // 5. Results & 0m Logic
-        function showResults(number) {
-            document.getElementById('results-view').style.display = 'block';
-            document.getElementById('res-num').innerText = number;
-            
-            // Current Time for Last Ping
-            document.getElementById('res-ping').innerText = new Date().toLocaleTimeString();
-
-            // JUGAAD LOGIC: Check if it's the "Same Phone"
-            const isSameDevice = (number.replace(/\s/g, '') === MY_DEVICE_NUMBER.replace(/\s/g, ''));
-            
-            const distEl = document.getElementById('final-distance');
-            const statEl = document.getElementById('dist-status');
-            const accEl = document.getElementById('res-acc');
-
-            if (isSameDevice) {
-                // Same Phone Trace
-                distEl.innerText = "0.0 m";
-                distEl.style.color = "var(--danger-red)";
-                statEl.innerText = "WARNING: Target is the executing device.";
-                accEl.innerText = "Exact Match (Internal)";
-            } else {
-                // Other Phone Trace (Random 8 to 15m)
-                updateRandomDistance(distEl);
-                distanceInterval = setInterval(() => updateRandomDistance(distEl), 3000);
-                statEl.innerText = "Target tracking active.";
+                alert('Unauthorized Access!');
             }
         }
 
-        function updateRandomDistance(element) {
-            const d = (Math.random() * (15.0 - 8.0) + 8.0).toFixed(1);
-            element.innerText = d + " m";
+        // Trace Logic
+        function startTrace(isOwn) {
+            const num = document.getElementById('phone-input').value;
+            if(!isOwn && !num) { alert('Enter target number'); return; }
+
+            // Reset UI
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('target-marker').style.display = 'none';
             
-            // Randomize Lat/Lng slightly for realism
-            document.getElementById('res-lat').innerText = (28.6139 + (Math.random()*0.0005)).toFixed(4) + "° N";
-            document.getElementById('res-lng').innerText = (77.2090 + (Math.random()*0.0005)).toFixed(4) + "° E";
+            // Simulation delay
+            setTimeout(() => {
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('target-marker').style.display = 'block';
+                
+                const distEl = document.getElementById('dist-val');
+                const targetMarker = document.getElementById('target-marker');
+
+                if(isOwn) {
+                    // Own Phone: 0 Meter Logic
+                    distEl.innerText = "0.0 Meters";
+                    targetMarker.style.top = "60%"; // Same as own marker
+                    targetMarker.style.left = "40%";
+                    document.getElementById('phone-input').value = "+91 (INTERNAL SIM)";
+                } else {
+                    // Random 8-15m Logic
+                    const d = (Math.random() * 7 + 8).toFixed(1);
+                    distEl.innerText = d + " Meters";
+                    targetMarker.style.top = "35%";
+                    targetMarker.style.left = "65%";
+                }
+            }, 1500);
         }
     </script>
 </body>
