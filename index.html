@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gov Trace System - Simulation</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* --- Color Palette & Variables --- */
+        :root {
+            --bg-light: #F4F6F9;
+            --primary-blue: #1A4D8F;
+            --secondary-grey: #E8EDF3;
+            --accent-green: #2E7D32;
+            --alert-red: #C62828;
+            --text-dark: #1F2937;
+            --white: #FFFFFF;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); }
+        body { background-color: var(--bg-light); color: var(--text-dark); overflow-x: hidden; }
+
+        /* --- Educational Banner --- */
+        .edu-banner {
+            background-color: var(--alert-red);
+            color: var(--white);
+            text-align: center;
+            padding: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: fixed;
+            top: 0; width: 100%; z-index: 9999;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* --- Micro-Animations Keyframes --- */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(46, 125, 50, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes radarSweep { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes expandWave { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+        @keyframes bounceBell { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-5px); } 60% { transform: translateY(-3px); } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 40px 40px; } }
+        @keyframes dashLine { to { stroke-dashoffset: 0; } }
+        @keyframes markerPulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        @keyframes fillBar { from { width: 0; } }
+
+        /* --- Login Portal --- */
+        #login-portal {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, var(--white) 0%, var(--secondary-grey) 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; transition: opacity 1s ease, filter 1s ease;
+        }
+        .watermark { position: absolute; font-size: 20rem; color: rgba(26, 77, 143, 0.03); z-index: -1; animation: spin 120s linear infinite; }
+        .login-card {
+            background: var(--white); padding: 40px; border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 90%; max-width: 400px;
+            text-align: center; border-top: 4px solid var(--primary-blue);
+            animation: slideUp 0.8s ease;
+        }
+        .auth-header h2 { color: var(--primary-blue); font-size: 1.2rem; margin-bottom: 5px; }
+        .auth-header p { font-size: 0.85rem; color: #666; margin-bottom: 25px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .input-group input {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;
+            transition: border 0.3s, box-shadow 0.3s; outline: none;
+        }
+        .input-group input:focus { border-color: var(--primary-blue); box-shadow: 0 0 8px rgba(26,77,143,0.2); }
+        .btn-secure {
+            background: var(--primary-blue); color: var(--white); border: none;
+            width: 100%; padding: 12px; font-weight: bold; border-radius: 4px;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            position: relative; overflow: hidden;
+        }
+        .btn-secure:hover { background: #133A6D; box-shadow: 0 5px 15px rgba(26,77,143,0.4); transform: translateY(-2px); }
+        
+        /* --- Loading Sequence --- */
+        #loading-screen {
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: var(--bg-light); z-index: 1001;
+        }
+        .shield-icon { font-size: 4rem; color: var(--primary-blue); margin-bottom: 20px; animation: spin 3s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        .progress-container { width: 300px; height: 6px; background: #ddd; border-radius: 3px; overflow: hidden; margin-top: 20px; }
+        .progress-bar { height: 100%; background: var(--primary-blue); width: 0%; transition: width 0.5s; }
+        #loading-text { font-family: monospace; font-size: 1rem; color: var(--primary-blue); }
+
+        /* --- Main Dashboard --- */
+        #dashboard { display: none; height: 100vh; display: flex; flex-direction: column; padding-top: 28px; opacity: 0; animation: fadeIn 1s forwards; }
+        
+        /* Top Navbar */
+        .topbar { background: var(--white); height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid #ddd; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .top-left, .top-right { display: flex; align-items: center; gap: 15px; }
+        .status-dot { width: 10px; height: 10px; background: var(--accent-green); border-radius: 50%; display: inline-block; animation: pulseGreen 2s infinite; }
+        .clock { font-family: monospace; font-weight: bold; color: var(--primary-blue); background: var(--secondary-grey); padding: 5px 10px; border-radius: 4px; }
+        .bell-icon:hover { animation: bounceBell 1s ease; cursor: pointer; color: var(--primary-blue); }
+
+        /* Layout Grid */
+        .app-body { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 250px; background: #112A46; color: var(--white); padding-top: 20px; transition: width 0.3s; overflow-y: auto; }
+        .menu-item { padding: 15px 20px; cursor: pointer; display: flex; align-items: center; gap: 15px; font-size: 0.9rem; border-left: 3px solid transparent; transition: all 0.3s; color: #a0aec0; }
+        .menu-item:hover, .menu-item.active { background: #1A365D; border-left-color: var(--primary-blue); color: var(--white); padding-left: 25px; }
+        
+        /* Main Content Area */
+        .main-content { flex: 1; padding: 20px; overflow-y: auto; background: var(--bg-light); }
+        .page-header { font-size: 1.5rem; color: var(--primary-blue); border-bottom: 2px solid var(--secondary-grey); padding-bottom: 10px; margin-bottom: 20px; }
+
+        /* Panels */
+        .panel { background: var(--white); border-radius: 6px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; animation: slideUp 0.5s ease; border: 1px solid #e2e8f0; }
+        .panel:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); transform: translateY(-1px); transition: all 0.3s; }
+        
+        /* Form Grid */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        
+        /* --- Radar Simulation --- */
+        #trace-simulation { display: none; text-align: center; padding: 40px 0; }
+        .radar { width: 150px; height: 150px; background: radial-gradient(circle, rgba(26,77,143,0.1) 0%, rgba(26,77,143,0) 70%); border: 2px solid var(--primary-blue); border-radius: 50%; margin: 0 auto 20px; position: relative; overflow: hidden; }
+        .radar::before { content: ''; position: absolute; top: 50%; left: 50%; width: 50%; height: 50%; background: conic-gradient(from 0deg, rgba(26,77,143,0.8), transparent 60%); transform-origin: 0 0; animation: radarSweep 2s linear infinite; }
+        .radar::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; background: var(--alert-red); border-radius: 50%; box-shadow: 0 0 10px var(--alert-red); animation: markerPulse 1s infinite; }
+        .signal-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 10px; height: 10px; border: 1px solid var(--primary-blue); border-radius: 50%; animation: expandWave 2s infinite; }
+        #sim-text { font-family: monospace; font-size: 1.1rem; color: var(--primary-blue); margin-top: 15px; font-weight: bold; }
+
+        /* --- Results View --- */
+        #results-view { display: none; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .stat-card { background: var(--white); padding: 20px; border-radius: 6px; border-left: 4px solid var(--primary-blue); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .stat-title { font-size: 0.8rem; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        .stat-value { font-size: 1.8rem; font-weight: bold; color: var(--text-dark); font-family: monospace; }
+        .stat-value.highlight { color: var(--alert-red); }
+
+        /* Map Simulation */
+        .map-container { width: 100%; height: 300px; background-color: #E3E9F0; background-image: linear-gradient(rgba(26,77,143,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(26,77,143,0.1) 1px, transparent 1px); background-size: 40px 40px; border: 2px solid #ccc; border-radius: 6px; position: relative; overflow: hidden; animation: gridScroll 10s linear infinite; }
+        .marker { position: absolute; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 10px; }
+        .marker.user { background: var(--primary-blue); top: 50%; left: 20%; box-shadow: 0 0 10px var(--primary-blue); animation: markerPulse 2s infinite; }
+        .marker.device { background: var(--alert-red); top: 30%; right: 20%; box-shadow: 0 0 10px var(--alert-red); animation: markerPulse 1.5s infinite; }
+        svg.map-line { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        .map-line path { stroke: var(--primary-blue); stroke-width: 2; stroke-dasharray: 10, 5; fill: none; stroke-dashoffset: 100; animation: dashLine 2s linear infinite; }
+
+        /* System Health */
+        .health-bar { height: 8px; background: #eee; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+        .health-fill { height: 100%; background: var(--accent-green); animation: fillBar 1.5s ease forwards; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; left: -250px; height: 100%; z-index: 100; }
+            .sidebar.open { left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="edu-banner">Simulation Environment – Educational Use Only. No actual tracking occurs.</div>
+
+    <div id="login-portal">
+        <i class="fas fa-fingerprint watermark"></i>
+        <div class="login-card">
+            <div class="auth-header">
+                <i class="fas fa-shield-alt" style="font-size: 2.5rem; color: var(--primary-blue); margin-bottom: 10px;"></i>
+                <h2>Digital Infrastructure</h2>
+                <p>Secure Device Trace Interface</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label>Agent ID (Simulation: 0000)</label>
+                    <input type="text" id="uid" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Passcode (Simulation: 1234)</label>
+                    <input type="password" id="pwd" required>
+                </div>
+                <div class="input-group">
+                    <label>2FA OTP Simulation</label>
+                    <input type="text" value="***" disabled style="background:#f9f9f9; text-align:center; letter-spacing: 5px;">
+                </div>
+                <button type="submit" class="btn-secure"><i class="fas fa-lock"></i> Secure Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loading-screen">
+        <i class="fas fa-shield-alt shield-icon"></i>
+        <div id="loading-text">Establishing Encrypted Channel...</div>
+        <div class="progress-container">
+            <div class="progress-bar" id="load-bar"></div>
+        </div>
+    </div>
+
+    <div id="dashboard" style="display:none;">
+        
+        <header class="topbar">
+            <div class="top-left">
+                <i class="fas fa-bars" style="cursor:pointer;" onclick="toggleSidebar()"></i>
+                <h3 style="color: var(--primary-blue); font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                    <span class="status-dot"></span> Central Server: Operational
+                </h3>
+            </div>
+            <div class="top-right">
+                <div class="clock" id="live-clock">00:00:00</div>
+                <div style="font-size: 0.8rem; color: #666;"><i class="fas fa-lock"></i> AES-256</div>
+                <i class="fas fa-bell bell-icon"></i>
+                <i class="fas fa-sign-out-alt" style="color: var(--alert-red); cursor:pointer;" onclick="location.reload()"></i>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <nav class="sidebar" id="sidebar">
+                <div class="menu-item"><i class="fas fa-tachometer-alt"></i> Command Overview</div>
+                <div class="menu-item active"><i class="fas fa-satellite-dish"></i> Device Trace Module</div>
+                <div class="menu-item"><i class="fas fa-wave-square"></i> Signal Analysis</div>
+                <div class="menu-item"><i class="fas fa-map-marked-alt"></i> Location Intelligence</div>
+                <div class="menu-item"><i class="fas fa-database"></i> Registry Records</div>
+                <div class="menu-item"><i class="fas fa-clipboard-list"></i> Activity Logs</div>
+                <div class="menu-item"><i class="fas fa-server"></i> System Health</div>
+            </nav>
+
+            <main class="main-content">
+                <h1 class="page-header">Device Trace Operations Console</h1>
+
+                <div class="panel" id="trace-form-panel">
+                    <h3 style="margin-bottom: 15px; color: #333;"><i class="fas fa-search"></i> Target Specification</h3>
+                    <div class="form-grid">
+                        <div class="input-group"><label>Device Identifier</label><input type="text" placeholder="UUID/MAC (Optional)"></div>
+                        <div class="input-group"><label>Target Mobile Number</label><input type="text" placeholder="+91 XXXXX XXXXX" required></div>
+                        <div class="input-group"><label>Case Reference Code</label><input type="text" value="SIM-CASE-2026-X" disabled></div>
+                        <div class="input-group"><label>Authorization Key</label><input type="password" value="******" disabled></div>
+                    </div>
+                    <button class="btn-secure" style="width: auto; padding: 10px 25px;" onclick="startTrace()"><i class="fas fa-satellite"></i> Initiate Trace Procedure</button>
+                </div>
+
+                <div class="panel" id="trace-simulation">
+                    <div class="radar">
+                        <div class="signal-ring" style="animation-delay: 0s;"></div>
+                        <div class="signal-ring" style="animation-delay: 0.6s;"></div>
+                    </div>
+                    <div id="sim-text">Initializing Satellite Link...</div>
+                    <div class="progress-container" style="margin: 15px auto;">
+                        <div class="progress-bar" id="trace-bar"></div>
+                    </div>
+                </div>
+
+                <div id="results-view">
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card" style="border-left-color: var(--alert-red);">
+                            <div class="stat-title">Estimated Device Distance</div>
+                            <div class="stat-value highlight"><span id="distance-value">0.0</span> m</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">Signal Strength / Accuracy</div>
+                            <div class="stat-value" style="font-size: 1.2rem; color: var(--accent-green);">Strong / <span id="accuracy-val">94</span>%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-title">Movement Status</div>
+                            <div class="stat-value" style="font-size: 1.2rem;">Stable / Stationary</div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3 style="margin-bottom: 15px;"><i class="fas fa-map"></i> Tactical Grid Mapping</h3>
+                        <div class="map-container">
+                            <div class="marker user" title="Command Center"></div>
+                            <div class="marker device" title="Target Device"></div>
+                            <svg class="map-line">
+                                <path d="M 20% 50% L 80% 30%" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3 style="margin-bottom: 15px;"><i class="fas fa-heartbeat"></i> Node Status</h3>
+                        <div class="form-grid" style="margin-bottom:0;">
+                            <div>
+                                <div class="stat-title">Server Load</div>
+                                <div class="health-bar"><div class="health-fill" style="width: 32%;"></div></div>
+                            </div>
+                            <div>
+                                <div class="stat-title">Encryption Integrity</div>
+                                <div class="health-bar"><div class="health-fill" style="width: 100%; background: var(--primary-blue);"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. LIVE CLOCK ---
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleTimeString('en-US', {hour12: false});
+        }, 1000);
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // --- 2. LOGIN LOGIC ---
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const uid = document.getElementById('uid').value;
+            const pwd = document.getElementById('pwd').value;
+
+            // Dummy Validation
+            if (uid === '0000' && pwd === '1234') {
+                document.getElementById('login-portal').style.filter = "blur(10px)";
+                setTimeout(() => {
+                    document.getElementById('login-portal').style.display = 'none';
+                    startLoadingSequence();
+                }, 800);
+            } else {
+                alert("ACCESS DENIED: Invalid Credentials.");
+            }
+        });
+
+        // --- 3. LOADING SEQUENCE ---
+        function startLoadingSequence() {
+            const loader = document.getElementById('loading-screen');
+            loader.style.display = 'flex';
+            
+            const texts = [
+                "Validating Credentials...",
+                "Connecting to Central Server...",
+                "Establishing Encrypted Channel...",
+                "Multi-Layer Verification Complete",
+                "Access Granted"
+            ];
+            const textEl = document.getElementById('loading-text');
+            const bar = document.getElementById('load-bar');
+            
+            let step = 0;
+            const interval = setInterval(() => {
+                textEl.innerText = texts[step];
+                bar.style.width = ((step + 1) * 20) + '%';
+                step++;
+                
+                if(step >= texts.length) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        const dash = document.getElementById('dashboard');
+                        dash.style.display = 'flex';
+                        dash.style.animation = "fadeIn 1s forwards";
+                    }, 1000);
+                }
+            }, 1200); // ~6 seconds total
+        }
+
+        // --- 4. TRACE SIMULATION ---
+        function startTrace() {
+            document.getElementById('trace-form-panel').style.display = 'none';
+            const simPanel = document.getElementById('trace-simulation');
+            simPanel.style.display = 'block';
+
+            const seqTexts = [
+                "Scanning Network Nodes...",
+                "Triangulating Signal Source...",
+                "Applying Location Filter...",
+                "Secure Lock Achieved."
+            ];
+            const simText = document.getElementById('sim-text');
+            const tBar = document.getElementById('trace-bar');
+            
+            let p = 0;
+            let textIdx = 0;
+            const tInterval = setInterval(() => {
+                p += 5;
+                tBar.style.width = p + '%';
+                
+                if (p % 25 === 0 && textIdx < seqTexts.length) {
+                    simText.innerText = seqTexts[textIdx];
+                    textIdx++;
+                }
+
+                if (p >= 100) {
+                    clearInterval(tInterval);
+                    setTimeout(() => {
+                        simPanel.style.display = 'none';
+                        showResults();
+                    }, 1000);
+                }
+            }, 350); // ~7 seconds total
+        }
+
+        // --- 5. DISTANCE ENGINE ---
+        function showResults() {
+            document.getElementById('results-view').style.display = 'block';
+            updateDistance();
+            setInterval(updateDistance, 5000);
+            
+            // Randomize map SVG line path slightly for animation variation
+            const mapLine = document.querySelector('.map-line path');
+            setInterval(() => {
+                mapLine.style.strokeDashoffset = Math.random() * 100;
+            }, 2000);
+        }
+
+        function updateDistance() {
+            // Random distance between 8.0 and 15.0
+            const dist = (Math.random() * (15.0 - 8.0) + 8.0).toFixed(1);
+            const distEl = document.getElementById('distance-value');
+            
+            // Small counter roll animation
+            distEl.style.opacity = 0.5;
+            setTimeout(() => {
+                distEl.innerText = dist;
+                distEl.style.opacity = 1;
+            }, 200);
+
+            // Fluctuate accuracy slightly
+            document.getElementById('accuracy-val').innerText = Math.floor(Math.random() * (96 - 90 + 1)) + 90;
+        }
+    </script>
+</body>
+</html>
